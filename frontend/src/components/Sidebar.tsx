@@ -9,6 +9,7 @@ export default function Sidebar() {
   const navigation = [
     { name: 'Dashboard', href: '/dashboard' },
     { name: 'Products', href: '/dashboard/products' },
+    { name: 'Clients', href: '/dashboard/clients' },
     { name: 'Sales', href: '/dashboard/sales/new' },
     { name: 'Users', href: '/dashboard/users' },
   ];

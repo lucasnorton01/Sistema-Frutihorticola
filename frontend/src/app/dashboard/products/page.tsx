@@ -1,12 +1,29 @@
 import Link from 'next/link';
 
-export default function ProductsPage() {
-  // Mock data for now
-  const products = [
-    { id: '1', name: 'Apples (Red)', price: 1.50, stock: 100, category: 'Fruits' },
-    { id: '2', name: 'Bananas', price: 0.80, stock: 150, category: 'Fruits' },
-    { id: '3', name: 'Potatoes', price: 0.50, stock: 500, category: 'Vegetables' },
-  ];
+import api from '@/lib/api';
+
+interface Product {
+  id: string;
+  name: string;
+  price: number;
+  stock: number;
+  category: {
+    name: string;
+  };
+}
+
+async function getProducts(): Promise<Product[]> {
+  try {
+    const response = await api.get('/products');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch products', error);
+    return [];
+  }
+}
+
+export default async function ProductsPage() {
+  const products = await getProducts();
 
   return (
     <div className="space-y-6">
@@ -37,8 +54,7 @@ export default function ProductsPage() {
             {products.map((product) => (
               <tr key={product.id}>
                 <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-900 dark:text-white">{product.name}</td>
-                <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-400">{product.category}</td>
-                <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-400">${product.price.toFixed(2)}</td>
+                <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-400">{product.category?.name || 'N/A'}</td>                <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-400">${Number(product.price).toFixed(2)}</td>
                 <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
                     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
                         product.stock < 50 ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'

@@ -1,4 +1,18 @@
-export default function DashboardPage() {
+import api from '@/lib/api';
+
+async function getStats() {
+  try {
+    const response = await api.get('/dashboard/stats');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch stats', error);
+    return { totalProducts: 0, totalClients: 0, totalSales: 0 };
+  }
+}
+
+export default async function DashboardPage() {
+  const stats = await getStats();
+
   return (
     <div className="space-y-6">
       <header>
@@ -6,10 +20,9 @@ export default function DashboardPage() {
       </header>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
         {[
-            { title: 'Total Sales', value: '$12,345', color: 'from-blue-500 to-cyan-500' },
-            { title: 'Orders', value: '156', color: 'from-purple-500 to-pink-500' },
-            { title: 'Low Stock', value: '4', color: 'from-orange-500 to-red-500' },
-            { title: 'Active Users', value: '12', color: 'from-green-500 to-emerald-500' }
+            { title: 'Total Products', value: stats.totalProducts, color: 'from-blue-500 to-cyan-500' },
+            { title: 'Clients', value: stats.totalClients, color: 'from-purple-500 to-pink-500' },
+            { title: 'Total Sales', value: stats.totalSales, color: 'from-orange-500 to-red-500' },
         ].map((card) => (
             <div key={card.title} className={`relative overflow-hidden rounded-xl bg-gradient-to-br ${card.color} p-6 shadow-lg`}>
                 <dt className="truncate text-sm font-medium text-white/80">{card.title}</dt>
